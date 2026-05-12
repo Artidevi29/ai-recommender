@@ -62,6 +62,7 @@ if uploaded_files:
             st.info("No rating column found. Showing first 5 records:")
             for idx, (i, row) in enumerate(df.head(5).iterrows()):
                 st.write(f"**{idx+1}.** {row[df.columns[0]]}")
+
 else:
     st.info("""
     ### 📝 How to use this app:
@@ -73,4 +74,6 @@ else:
     ```csv
     place_name,place_type,city,rating,reviews
     Central Park,park,New York,4.8,15000
-    Eiffel Tower,landmark,Paris,4.9,50000
+    Eiffel Tower,landmark,Paris,4.9,50000 
+    ```
+    """)
