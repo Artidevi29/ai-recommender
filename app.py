@@ -23,7 +23,22 @@ if uploaded_files:
     st.sidebar.success(f"✅ {len(uploaded_files)} file(s) uploaded successfully!")
     
     for file in uploaded_files:
-        df = pd.read_csv(file)
+        # Try different encodings
+        encodings = ['utf-8', 'latin1', 'iso-8859-1', 'cp1252', 'utf-16']
+        df = None
+        
+        for encoding in encodings:
+            try:
+                file.seek(0)  # Reset file pointer to beginning
+                df = pd.read_csv(file, encoding=encoding)
+                st.sidebar.info(f"📝 {file.name} loaded with {encoding} encoding")
+                break
+            except (UnicodeDecodeError, UnicodeError):
+                continue
+        
+        if df is None:
+            st.error(f"❌ Could not read {file.name}. Please check the file format.")
+            continue
         
         st.subheader(f"📄 {file.name}")
         st.write(f"**Rows:** {len(df)} | **Columns:** {len(df.columns)}")
@@ -62,7 +77,6 @@ if uploaded_files:
             st.info("No rating column found. Showing first 5 records:")
             for idx, (i, row) in enumerate(df.head(5).iterrows()):
                 st.write(f"**{idx+1}.** {row[df.columns[0]]}")
-
 else:
     st.info("""
     ### 📝 How to use this app:
@@ -74,6 +88,6 @@ else:
     ```csv
     place_name,place_type,city,rating,reviews
     Central Park,park,New York,4.8,15000
-    Eiffel Tower,landmark,Paris,4.9,50000 
+    Eiffel Tower,landmark,Paris,4.9,50000
     ```
     """)
